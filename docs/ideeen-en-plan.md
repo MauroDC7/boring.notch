@@ -1,0 +1,91 @@
+# Mauro Notch: ideeën en plan
+
+Stand: 17 december 2026. Kies op nummer wat je wilt. Niets hieronder is al gebouwd.
+
+**Werk:** klein = één korte stap, middel = een paar onderdelen, groot = zorgvuldig ontwerpen en testen.
+**★** = mijn aanrader.
+
+## Claude
+
+| # | Idee | Wat je eraan hebt | Werk |
+|---|---|---|---|
+| 1 ★ | **Klik en spring** | Klik op een sessie of melding en het project opent in VS Code. | Klein |
+| 2 ★ | **Toestaan of weigeren** | Je ziet de volledige opdracht en antwoordt vanuit de notch. | Groot |
+| 3 | **Vragen en plannen beantwoorden** | Een keuze van Claude aanklikken of een plan lezen en goedkeuren. Bouwt voort op 2. | Groot |
+| 4 | **Wat doet Claude nu?** | "Bewerkt ContentView.swift" of "Draait tests" in de open notch. | Klein |
+| 5 | **Verbruik en limiet** | Hoeveel van je 5-uurs- en weeklimiet op is, en wanneer die vernieuwt. Zie "Eerst uitzoeken". | Middel |
+| 6 ★ | **Mac wakker houden** | Je Mac valt niet vanzelf in slaap zolang Claude bezig is. Dichtklappen blijft gewoon slapen. | Klein |
+| 7 | **Herinnering** | Nog een seintje als Claude al vijf minuten op je wacht. | Klein |
+| 8 | **Stille uren** | Geen meldingen op ingestelde tijden; het mannetje blijft wel zichtbaar. | Klein |
+| 9 | **Dagoverzicht** | "Vandaag 14 opdrachten klaar, 2 uur gewerkt." Bewaart alleen tellingen. | Middel |
+
+## Je mannetje
+
+| # | Idee | Wat je eraan hebt | Werk |
+|---|---|---|---|
+| 10 ★ | **Levend mannetje** | Danst bij muziek, slaapt als er niets gebeurt, kijkt naar je muis en zweet bij lange opdrachten. | Middel |
+| 11 | **Mini-mannetjes** | Eén kleintje per hulp-agent die Claude aan het werk zet. | Middel |
+| 12 | **Kleur per project** | Andere kleur laarzen per project, zodat je meteen ziet wie er klaar is. | Klein |
+| 13 | **Outfits** | Kerstmuts in december, feesthoed op je verjaardag. | Klein |
+| 14 | **Aaien** | Klik op hem en hij reageert, elke keer net anders. | Klein |
+| 15 | **Eigen geluidjes** | Een eigen geluid voor klaar, wachten en fout. | Klein |
+
+## Werken
+
+| # | Idee | Wat je eraan hebt | Werk |
+|---|---|---|---|
+| 16 ★ | **Focustimer** | 25 minuten werken, 5 pauze. De tijd staat naast de notch. Ook als gewone timer. | Middel |
+| 17 | **Snelle notitie** | Een klein kladblok in de notch, één tekstbestandje op je schijf. | Middel |
+| 18 | **Teleprompter** | Tekst loopt vlak onder je camera mee bij een presentatie of video. | Middel |
+| 19 | **Microfoonknop** | Je microfoon overal tegelijk dempen, met een duidelijk teken in de notch. | Middel |
+| 20 | **Opdrachten-knoppen** | Je eigen macOS Opdrachten starten met één klik. | Klein |
+| 21 | **Koptelefoonbatterij** | Batterij van je AirPods of koptelefoon bij het verbinden. Zie "Eerst uitzoeken". | Middel |
+
+## Muziek en uiterlijk
+
+| # | Idee | Wat je eraan hebt | Werk |
+|---|---|---|---|
+| 22 | **Formaat instellen** | De open notch smaller of lager maken. | Middel |
+| 23 | **Titel altijd zichtbaar** | Nummer en artiest blijven bij de dichte notch staan. | Klein |
+| 24 | **Songtekst onder de notch** | De huidige regel loopt mee terwijl de notch dicht is. | Middel |
+
+## Eerst uitzoeken
+
+- **5, verbruik:** Claude Code geeft deze cijfers aan de statusregel van de *terminal*, en alleen bij een betaald abonnement. Of het ook lukt als je alleen in VS Code werkt, is niet bevestigd. Sommige andere apps gebruiken hiervoor je inloggegevens; dat doen we niet.
+- **19 en 21:** de app draait afgeschermd (sandbox). Mogelijk zijn extra rechten nodig voor geluid en Bluetooth.
+
+## Liever niet
+
+| Idee | Waarom niet |
+|---|---|
+| Alle macOS-meldingen in de notch | Meest gevraagd bij Boring Notch, maar Apple biedt er geen officiële weg voor. Het vraagt te ruime rechten en gaat snel stuk. |
+| Weer en systeemstatistieken | Moeten steeds gegevens ophalen of meten. Dat botst met "super licht". |
+| Klembordgeschiedenis | Bewaart al snel ook gekopieerde wachtwoorden. |
+| Stemming uit je opdrachten lezen | Een andere app doet dit door je tekst naar een AI-dienst te sturen. Kost geld en privacy. |
+
+## Voorgesteld plan
+
+De volgorde past zich aan je keuze aan.
+
+1. **Ronde 1, snel merkbaar: 1, 6 en 10.**
+   Klaar als: een klik het juiste project opent, je Mac na afloop weer gewoon slaapt, en het mannetje in rust geen meetbare CPU kost.
+2. **Ronde 2, toestemming: 2.**
+   Klaar als: de volledige opdracht altijd leesbaar is, een klik nooit bij de verkeerde vraag terechtkomt, en Claude gewoon zelf blijft vragen als de notch uit staat of je niet reageert.
+   Daarna beslissen of 3 ook de moeite waard is.
+3. **Ronde 3, werken: 16.**
+   Klaar als: de timer klopt na slaapstand en stilstaat zonder verbruik als hij uit is.
+
+### Vaste regels bij elke ronde
+
+- Elk onderdeel kan uit in de instellingen.
+- Geen voortdurend controleren op de achtergrond: de app reageert alleen op gebeurtenissen.
+- Vrijwel 0% CPU in rust; de app blijft rond 15 MB.
+- Niets van je gesprekken op schijf, niets naar buiten.
+- Elke ronde: bouwen, testen, meten, committen. Jij probeert hem voordat de volgende begint.
+
+## Bronnen
+
+- Stemmen bij [Boring Notch](https://github.com/TheBoredTeam/boring.notch/issues): meldingen (#592, 13), teleprompter (#351, 8), titel altijd zichtbaar (#797, 7), formaat (#300, 5), koptelefoonbatterij (#1387, 2), songtekst (#1384, 2).
+- Claude in de notch: [Vibe Island](https://github.com/vibeislandapp/vibe-island), [Notchi](https://github.com/sk-ruban/notchi), [Vibe Notch](https://github.com/farouqaldori/vibe-notch), [Atoll](https://github.com/rutmehta/Atoll). Functies volgens hun eigen beschrijving, niet zelf getest.
+- Algemene notch-app: [MacNotch](https://setapp.com/apps/macnotch) (focustimer, notities, koptelefoonbatterij).
+- Techniek: [hooks](https://code.claude.com/docs/en/hooks.md) en [statusregel](https://code.claude.com/docs/en/statusline.md) van Claude Code.
