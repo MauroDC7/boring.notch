@@ -417,6 +417,7 @@ struct NotchHomeView: View {
     @ObservedObject var webcamManager = WebcamManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var coordinator = BoringViewCoordinator.shared
+    @ObservedObject var claude = ClaudeSessionStore.shared
     let albumArtNamespace: Namespace.ID
 
     var body: some View {
@@ -436,6 +437,12 @@ struct NotchHomeView: View {
     private var mainContent: some View {
         HStack(alignment: .top, spacing: 15) {
             MusicPlayerView(albumArtNamespace: albumArtNamespace)
+
+            if !claude.sessions.isEmpty {
+                ClaudeSessionsView(sessions: claude.sessions)
+                    .frame(width: shouldShowCamera ? 170 : 215)
+                    .transition(.opacity)
+            }
 
             if shouldShowCamera {
                 CameraPreviewView(webcamManager: webcamManager)

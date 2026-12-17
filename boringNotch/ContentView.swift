@@ -23,6 +23,7 @@ struct ContentView: View {
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
+    @ObservedObject var claude = ClaudeSessionStore.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
 
@@ -57,6 +58,12 @@ struct ContentView: View {
         )
     }
 
+    /// Claude's character, when it should be visible in the closed notch.
+    private var claudeFigure: ClaudeSession.State? {
+        guard vm.notchState == .closed, !vm.hideOnClosed else { return nil }
+        return claude.figureState
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
@@ -68,6 +75,8 @@ struct ContentView: View {
             && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle)
             && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed
         {
+            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
+        } else if !coordinator.expandingView.show && claudeFigure != nil {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
@@ -146,6 +155,7 @@ struct ContentView: View {
                             }
                     }
                     .onChange(of: vm.notchState) { _, newState in
+                        claude.markSeen()  // Opened, or closed after looking at the list.
                         if newState == .closed && isHovering {
                             withAnimation {
                                 isHovering = false
@@ -248,6 +258,8 @@ struct ContentView: View {
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                               .frame(alignment: .center)
+                      } else if !coordinator.expandingView.show, let figure = claudeFigure {
+                          ClaudeLiveActivity(figure)
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
@@ -257,6 +269,17 @@ struct ContentView: View {
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
                        }
+
+                      if let alert = claude.alert, claudeFigure != nil, !coordinator.sneakPeek.show,
+                         !coordinator.expandingView.show || coordinator.expandingView.type == .music {
+                          ClaudeAlertView(alert: alert)
+                              // Same width as the row above, so the notch stays centred on the hardware notch.
+                              .frame(
+                                  width: vm.closedNotchSize.width + 2 * max(0, vm.effectiveClosedNotchHeight - 12) - 4,
+                                  alignment: .leading)
+                              .padding(.bottom, 10)
+                              .transition(.opacity)
+                      }
 
                       if coordinator.sneakPeek.show {
                           if (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) && !Defaults[.inlineHUD] && vm.notchState == .closed {
@@ -338,6 +361,21 @@ struct ContentView: View {
     }
 
     @ViewBuilder
+    func ClaudeLiveActivity(_ state: ClaudeSession.State) -> some View {
+        let side = max(0, vm.effectiveClosedNotchHeight - 12)
+        HStack {
+            Color.clear.frame(width: side, height: side)
+            Rectangle()
+                .fill(.black)
+                .frame(width: vm.closedNotchSize.width - 20)
+            PixelSpriteView(state: state)
+                .frame(width: side, height: side)
+                .accessibilityLabel("Claude: \(state.label)")
+        }
+        .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+    }
+
+    @ViewBuilder
     func MusicLiveActivity() -> some View {
         HStack {
             Image(nsImage: musicManager.albumArt)
@@ -401,7 +439,10 @@ struct ContentView: View {
                 )
 
             HStack {
-                if useMusicVisualizer {
+                if let figure = claudeFigure {
+                    PixelSpriteView(state: figure)
+                        .accessibilityLabel("Claude: \(figure.label)")
+                } else if useMusicVisualizer {
                     Rectangle()
                         .fill(
                             Defaults[.coloredSpectrogram]

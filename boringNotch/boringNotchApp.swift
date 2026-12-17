@@ -327,6 +327,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         previousScreens = NSScreen.screens
+        ClaudeIntegration.shared.apply()
     }
 
     func playWelcomeSound() {

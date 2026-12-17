@@ -28,6 +28,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Media") {
                     Label("Media", systemImage: "play.laptopcomputer")
                 }
+                NavigationLink(value: "Claude") {
+                    Label("Claude", systemImage: "sparkles")
+                }
                 NavigationLink(value: "HUD") {
                     Label("HUDs", systemImage: "dial.medium.fill")
                 }
@@ -63,6 +66,8 @@ struct SettingsView: View {
                     Appearance()
                 case "Media":
                     Media()
+                case "Claude":
+                    ClaudeSettings()
                 case "HUD":
                     HUD()
                 case "Battery":
