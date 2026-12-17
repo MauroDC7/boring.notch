@@ -24,11 +24,6 @@ public enum NotchState {
     case open
 }
 
-public enum NotchViews {
-    case home
-    case shelf
-}
-
 enum SettingsEnum {
     case general
     case about
@@ -36,7 +31,6 @@ enum SettingsEnum {
     case download
     case mediaPlayback
     case hud
-    case shelf
     case extensions
 }
 
