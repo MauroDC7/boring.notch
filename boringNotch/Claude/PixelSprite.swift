@@ -59,7 +59,7 @@ struct PixelCharacter {
 }
 
 struct PixelSpriteView: NSViewRepresentable {
-    var character: PixelCharacter = .placeholder
+    var character: PixelCharacter = .spiky
     let state: ClaudeSession.State
     var animated = true
 
@@ -136,68 +136,4 @@ final class PixelSpriteNSView: NSView {
         animation.preferredFrameRateRange = CAFrameRateRange(minimum: 4, maximum: 15, preferred: 8)
         sprite.add(animation, forKey: "frames")
     }
-}
-
-// MARK: - Placeholder character
-
-extension PixelCharacter {
-    /// Stand-in until the real character is drawn.
-    static let placeholder: PixelCharacter = {
-        let head = [
-            ".....HHHHHH.....",
-            "....HHHHHHHH....",
-            "....HSSSSSSH....",
-            "....SSESSESS....",
-            "....SSSSSSSS....",
-            ".....SSSSSS.....",
-        ]
-        let sadHead = [
-            ".....HHHHHH.....",
-            "....HHHHHHHH....",
-            "....HSSSSSSH....",
-            "....SSSSSSSS....",
-            "....SEESSEES....",
-            ".....SSSSSS.....",
-        ]
-        let legs = [
-            ".....PPPPPP.....",
-            ".....PP..PP.....",
-            ".....PP..PP.....",
-            ".....BB..BB.....",
-        ]
-        let blank = "................"
-        let typingA = ["....TTTTTTTT....", "...TTTTTTTTTT...", "..SSLLLLLLLL.S..", "....LLLLLLLLS..."]
-        let typingB = ["....TTTTTTTT....", "...TTTTTTTTTT...", "..S.LLLLLLLLSS..", "...SLLLLLLLL...."]
-        let armsDown = ["....TTTTTTTT....", "...STTTTTTTTS...", "...STTTTTTTTS...", "...S.TTTTTT.S..."]
-        let waveBody = ["....TTTTTTTTS...", "...STTTTTTTT....", "...STTTTTTTT....", "...S.TTTTTT....."]
-        // The raised hand sits beside the head.
-        func hand(_ rows: [String], _ columns: [Int: Int]) -> [String] {
-            rows.enumerated().map { index, row in
-                guard let column = columns[index] else { return row }
-                var cells = Array(row)
-                cells[column] = "S"
-                return String(cells)
-            }
-        }
-        let waveA = [blank] + hand(head, [3: 13, 4: 13, 5: 13]) + waveBody + legs + [blank]
-        let waveB = [blank] + hand(head, [3: 15, 4: 14, 5: 13]) + waveBody + legs + [blank]
-        let cheerHead = hand(hand(head, [2: 2, 3: 2, 4: 3, 5: 3]), [2: 13, 3: 13, 4: 12, 5: 12])
-        let cheerBody = ["....TTTTTTTT....", "....TTTTTTTT....", "....TTTTTTTT....", ".....TTTTTT....."]
-        let stand = [blank] + head + armsDown + legs + [blank]
-        let ground = [blank] + cheerHead + cheerBody + legs + [blank]
-        let jump = cheerHead + cheerBody + legs + [blank, blank]
-
-        return PixelCharacter(
-            palette: [
-                "H": 0x9A5B34, "S": 0xF2C79B, "E": 0x2B2B33, "T": 0x5AA9E6,
-                "P": 0x7C83A0, "B": 0xE8E8E8, "L": 0xC9CED8,
-            ],
-            working: PixelAnimation(
-                frames: [[blank] + head + typingA + legs + [blank], [blank] + head + typingB + legs + [blank]],
-                framesPerSecond: 4),
-            waving: PixelAnimation(frames: [waveA, waveB], framesPerSecond: 3),
-            cheering: PixelAnimation(frames: [jump, ground, jump, ground, stand, stand, stand, stand], framesPerSecond: 5),
-            failed: PixelAnimation(
-                frames: [[blank] + sadHead + armsDown + legs + [blank]], framesPerSecond: 1))
-    }()
 }
