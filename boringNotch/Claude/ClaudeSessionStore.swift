@@ -115,6 +115,10 @@ final class ClaudeSessionStore: ObservableObject {
     var shouldAlert: (ClaudeSession.State) -> Bool = { _ in true }
 
     private var expiryTask: Task<Void, Never>?
+    private var sweatTask: Task<Void, Never>?
+
+    /// After this long on one question the character starts to sweat.
+    static let sweatAfter: TimeInterval = 3 * 60
     private var alertTask: Task<Void, Never>?
 
     /// What the character in the closed notch should be doing; nil hides it.
@@ -123,6 +127,23 @@ final class ClaudeSessionStore: ObservableObject {
         if sessions.contains(where: { $0.state == .needsYou }) { return .needsYou }
         if sessions.contains(where: { $0.state == .working }) { return .working }
         return sessions.first(where: { !$0.seen })?.state
+    }
+
+    /// The same as `figureState`, with sweating once Claude has been busy for a while.
+    func figureMood(now: Date = Date()) -> PixelMood? {
+        guard let state = figureState else { return nil }
+        if state == .working, alert == nil,
+           sessions.contains(where: { mood(of: $0, now: now) == .sweating }) {
+            return .sweating
+        }
+        return state.mood
+    }
+
+    func mood(of session: ClaudeSession, now: Date = Date()) -> PixelMood {
+        if session.state == .working, now.timeIntervalSince(session.stateSince) >= Self.sweatAfter {
+            return .sweating
+        }
+        return session.state.mood
     }
 
     // MARK: - Events
@@ -208,6 +229,7 @@ final class ClaudeSessionStore: ObservableObject {
     func reset() {
         dismissAlert()
         expiryTask?.cancel()
+        sweatTask?.cancel()
         sessions.removeAll()
     }
 
@@ -294,6 +316,7 @@ final class ClaudeSessionStore: ObservableObject {
     func expire(now: Date = Date()) {
         let fresh = sessions.filter { now.timeIntervalSince($0.lastEvent) < Self.lifetime(of: $0.state) }
         if fresh.count != sessions.count { sessions = fresh }
+        scheduleSweat()
 
         expiryTask?.cancel()
         guard let next = sessions.map({ $0.lastEvent.addingTimeInterval(Self.lifetime(of: $0.state)) }).min()
@@ -303,6 +326,24 @@ final class ClaudeSessionStore: ObservableObject {
             try? await Task.sleep(for: .seconds(delay), tolerance: .seconds(5))
             guard !Task.isCancelled else { return }
             self?.expire()
+        }
+    }
+
+    /// Wakes the views once when the next busy session starts to sweat; nothing polls.
+    private func scheduleSweat() {
+        sweatTask?.cancel()
+        let now = Date()
+        guard let next = sessions
+            .filter({ $0.state == .working })
+            .map({ $0.stateSince.addingTimeInterval(Self.sweatAfter) })
+            .filter({ $0 > now })
+            .min()
+        else { return }
+        sweatTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(next.timeIntervalSince(now) + 0.5), tolerance: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+            self.objectWillChange.send()
+            self.scheduleSweat()
         }
     }
 

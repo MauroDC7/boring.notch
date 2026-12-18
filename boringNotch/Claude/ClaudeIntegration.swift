@@ -15,6 +15,8 @@ extension Defaults.Keys {
     static let claudeAlertWhenNeeded = Key<Bool>("claudeAlertWhenNeeded", default: true)
     static let claudeSound = Key<Bool>("claudeSound", default: false)
     static let claudeClickToJump = Key<Bool>("claudeClickToJump", default: true)
+    static let characterSleeps = Key<Bool>("characterSleeps", default: true)
+    static let characterDances = Key<Bool>("characterDances", default: true)
 }
 
 @MainActor
@@ -126,6 +128,16 @@ struct ClaudeSettings: View {
                 Text("Meldingen")
             }
             .disabled(!enabled)
+            Section {
+                Defaults.Toggle(key: .characterSleeps) { Text("Slaapt als er niets gebeurt") }
+                Defaults.Toggle(key: .characterDances) { Text("Danst als er muziek speelt") }
+            } header: {
+                Text("Mannetje")
+            } footer: {
+                Text("Bij een lange opdracht gaat hij vanzelf zweten.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Claude")

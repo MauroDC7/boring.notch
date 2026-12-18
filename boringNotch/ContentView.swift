@@ -36,6 +36,8 @@ struct ContentView: View {
     @Default(.useMusicVisualizer) var useMusicVisualizer
 
     @Default(.showNotHumanFace) var showNotHumanFace
+    @Default(.characterSleeps) var characterSleeps
+    @Default(.characterDances) var characterDances
 
     // Shared interactive spring for movement/resizing to avoid conflicting animations
     private let animationSpring = Animation.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0)
@@ -59,9 +61,15 @@ struct ContentView: View {
     }
 
     /// Claude's character, when it should be visible in the closed notch.
-    private var claudeFigure: ClaudeSession.State? {
+    private var claudeFigure: PixelMood? {
         guard vm.notchState == .closed, !vm.hideOnClosed else { return nil }
-        return claude.figureState
+        return claude.figureMood()
+    }
+
+    /// Nothing is playing and Claude is quiet: the character sleeps in the closed notch.
+    private var sleepingFigure: Bool {
+        !coordinator.expandingView.show && vm.notchState == .closed && !vm.hideOnClosed
+            && !musicManager.isPlaying && musicManager.isPlayerIdle && characterSleeps
     }
 
     /// Click action for an alert, or nil when clicking should just open the notch.
@@ -86,6 +94,8 @@ struct ContentView: View {
         {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         } else if !coordinator.expandingView.show && claudeFigure != nil {
+            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
+        } else if sleepingFigure {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         } else if !coordinator.expandingView.show && vm.notchState == .closed
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
@@ -269,6 +279,8 @@ struct ContentView: View {
                               .frame(alignment: .center)
                       } else if !coordinator.expandingView.show, let figure = claudeFigure {
                           ClaudeLiveActivity(figure)
+                      } else if sleepingFigure {
+                          ClaudeLiveActivity(.sleeping)
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
                           BoringFaceAnimation()
                        } else if vm.notchState == .open {
@@ -370,16 +382,16 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    func ClaudeLiveActivity(_ state: ClaudeSession.State) -> some View {
+    func ClaudeLiveActivity(_ mood: PixelMood) -> some View {
         let side = max(0, vm.effectiveClosedNotchHeight - 12)
         HStack {
             Color.clear.frame(width: side, height: side)
             Rectangle()
                 .fill(.black)
                 .frame(width: vm.closedNotchSize.width - 20)
-            PixelSpriteView(state: state)
+            PixelSpriteView(mood: mood)
                 .frame(width: side, height: side)
-                .accessibilityLabel("Claude: \(state.label)")
+                .accessibilityLabel(mood.label)
         }
         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
     }
@@ -449,8 +461,12 @@ struct ContentView: View {
 
             HStack {
                 if let figure = claudeFigure {
-                    PixelSpriteView(state: figure)
-                        .accessibilityLabel("Claude: \(figure.label)")
+                    PixelSpriteView(mood: figure)
+                        .accessibilityLabel(figure.label)
+                } else if characterDances {
+                    // Stands still while the music is paused.
+                    PixelSpriteView(mood: .dancing, animated: musicManager.isPlaying)
+                        .accessibilityLabel(PixelMood.dancing.label)
                 } else if useMusicVisualizer {
                     Rectangle()
                         .fill(

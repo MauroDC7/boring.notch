@@ -104,11 +104,22 @@ extension PixelCharacter {
             "...RR....",
         ]
         let leg = ["..KK...", ".WKKW.."]
+        let closedEyes = [
+            "",
+            "",
+            "..............sFFs",
+            "",
+            "........sFFFs",
+        ]
+        let bigZ = ["WWWW", "..W.", ".W..", "WWWW"]
+        let smallZ = ["WW", "WW"]
+        let drop = [".B", "BB", "BB"]
 
         /// `boots` are the positions of upright boots; y 17 is the ground.
         func pose(
             bodyY: Int = 0, eyes eyeRows: [String]? = nil, boots: [(x: Int, y: Int)], kicking: Bool = false,
-            behind: Bool = true, gloves: [(x: Int, y: Int)] = [], arms: [(x: Int, y: Int)] = []
+            behind: Bool = true, gloves: [(x: Int, y: Int)] = [], arms: [(x: Int, y: Int)] = [],
+            extras: [(part: [String], x: Int, y: Int)] = []
         ) -> [String] {
             var canvas = PixelCanvas()
             canvas.draw(body, y: bodyY)
@@ -125,6 +136,7 @@ extension PixelCharacter {
             for arm in arms { canvas.draw(["W"], x: arm.x, y: arm.y, outlined: true) }
             for arm in arms { canvas.draw(["W"], x: arm.x, y: arm.y) }
             for position in gloves { canvas.draw(glove, x: position.x, y: position.y, outlined: true) }
+            for extra in extras { canvas.draw(extra.part, x: extra.x, y: extra.y) }
             return canvas.rows
         }
 
@@ -134,6 +146,30 @@ extension PixelCharacter {
             pose(bodyY: 1, boots: [(6, 17), (14, 17)]),
             pose(boots: [(4, 15), (11, 17)]),
         ]
+        // The same walk with a drop running down his head.
+        let sweating = [
+            pose(boots: [(8, 17)], kicking: true, extras: [(drop, 0, 2)]),
+            pose(bodyY: 1, boots: [(6, 17), (14, 17)], extras: [(drop, 0, 4)]),
+            pose(boots: [(4, 15), (11, 17)], extras: [(drop, 0, 6)]),
+        ]
+        // Slow breathing with a Z now and then.
+        let sleeping = [
+            pose(eyes: closedEyes, boots: stance),
+            pose(eyes: closedEyes, boots: stance, extras: [(smallZ, 21, 1)]),
+            pose(bodyY: 1, eyes: closedEyes, boots: stance, extras: [(bigZ, 19, 0)]),
+            pose(bodyY: 1, eyes: closedEyes, boots: stance, extras: [(bigZ, 19, 0)]),
+        ]
+        let leftUp = [(x: 3, y: 6), (x: 2, y: 5), (x: 2, y: 4)]
+        let rightUp = [(x: 20, y: 6), (x: 21, y: 5), (x: 21, y: 4)]
+        let danceLeft = pose(
+            boots: [(5, 15), (12, 17)], behind: false,
+            gloves: [(0, 0), (19, 7)], arms: leftUp + [(21, 11)])
+        let danceRight = pose(
+            boots: [(5, 17), (12, 15)], behind: false,
+            gloves: [(19, 0), (0, 7)], arms: rightUp + [(2, 11)])
+        let bop = pose(
+            bodyY: 1, boots: stance, behind: false,
+            gloves: [(0, 8), (19, 8)], arms: [(2, 12), (21, 12)])
         let waving = [
             pose(boots: stance, gloves: [(19, 0)], arms: [(20, 6), (21, 5), (21, 4)]),
             pose(boots: stance, gloves: [(17, 0)], arms: [(20, 6), (20, 5), (19, 4)]),
@@ -150,12 +186,17 @@ extension PixelCharacter {
             palette: [
                 "W": 0xFFF3DF, "F": 0xFFF3DF, "s": 0xCDBDA5, "K": 0x161616, "P": 0x000000,
                 "G": 0x4A4A4A, "O": 0xFF5A00, "o": 0xC93400, "H": 0xFFE2C4, "R": 0x6B6B6B,
+            "B": 0x6EC6FF,
             ],
             working: PixelAnimation(frames: walking, framesPerSecond: 5),
             waving: PixelAnimation(frames: waving, framesPerSecond: 3),
             cheering: PixelAnimation(
                 frames: [jump, crouch, jump, crouch, stand, stand, stand, stand], framesPerSecond: 5),
             failed: PixelAnimation(
-                frames: [pose(bodyY: 1, eyes: sadEyes, boots: stance)], framesPerSecond: 1))
+                frames: [pose(bodyY: 1, eyes: sadEyes, boots: stance)], framesPerSecond: 1),
+            sweating: PixelAnimation(frames: sweating, framesPerSecond: 5),
+            sleeping: PixelAnimation(frames: sleeping, framesPerSecond: 1.5),
+            dancing: PixelAnimation(
+                frames: [danceLeft, bop, danceRight, bop, jump, bop], framesPerSecond: 4))
     }()
 }

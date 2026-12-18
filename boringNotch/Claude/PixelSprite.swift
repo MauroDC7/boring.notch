@@ -14,6 +14,34 @@ struct PixelAnimation {
     let framesPerSecond: Double
 }
 
+/// What the character is doing.
+enum PixelMood: Equatable {
+    case working, sweating, waving, cheering, failed, sleeping, dancing
+
+    var label: String {
+        switch self {
+        case .working: return "Claude is bezig"
+        case .sweating: return "Claude is al lang bezig"
+        case .waving: return "Claude heeft je nodig"
+        case .cheering: return "Claude is klaar"
+        case .failed: return "Claude is gestopt"
+        case .sleeping: return "Slaapt"
+        case .dancing: return "Danst op de muziek"
+        }
+    }
+}
+
+extension ClaudeSession.State {
+    var mood: PixelMood {
+        switch self {
+        case .working: return .working
+        case .needsYou: return .waving
+        case .done: return .cheering
+        case .failed: return .failed
+        }
+    }
+}
+
 struct PixelCharacter {
     /// Colour per character in the grids; anything not listed is transparent.
     let palette: [Character: UInt32]
@@ -21,18 +49,24 @@ struct PixelCharacter {
     let waving: PixelAnimation
     let cheering: PixelAnimation
     let failed: PixelAnimation
+    let sweating: PixelAnimation
+    let sleeping: PixelAnimation
+    let dancing: PixelAnimation
 
-    func animation(for state: ClaudeSession.State) -> PixelAnimation {
-        switch state {
+    func animation(for mood: PixelMood) -> PixelAnimation {
+        switch mood {
         case .working: return working
-        case .needsYou: return waving
-        case .done: return cheering
+        case .sweating: return sweating
+        case .waving: return waving
+        case .cheering: return cheering
         case .failed: return failed
+        case .sleeping: return sleeping
+        case .dancing: return dancing
         }
     }
 
-    func images(for state: ClaudeSession.State) -> [CGImage] {
-        animation(for: state).frames.compactMap(image)
+    func images(for mood: PixelMood) -> [CGImage] {
+        animation(for: mood).frames.compactMap(image)
     }
 
     private func image(from rows: [String]) -> CGImage? {
@@ -60,13 +94,13 @@ struct PixelCharacter {
 
 struct PixelSpriteView: NSViewRepresentable {
     var character: PixelCharacter = .spiky
-    let state: ClaudeSession.State
+    let mood: PixelMood
     var animated = true
 
     func makeNSView(context: Context) -> PixelSpriteNSView { PixelSpriteNSView() }
 
     func updateNSView(_ view: PixelSpriteNSView, context: Context) {
-        view.show(character, state: state, animated: animated)
+        view.show(character, mood: mood, animated: animated)
     }
 }
 
@@ -74,7 +108,7 @@ final class PixelSpriteNSView: NSView {
     private let sprite = CALayer()
     private var images: [CGImage] = []
     private var framesPerSecond = 1.0
-    private var current: (state: ClaudeSession.State, animated: Bool)?
+    private var current: (mood: PixelMood, animated: Bool)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -86,11 +120,11 @@ final class PixelSpriteNSView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func show(_ character: PixelCharacter, state: ClaudeSession.State, animated: Bool) {
-        guard current == nil || current! != (state, animated) else { return }
-        current = (state, animated)
-        images = character.images(for: state)
-        framesPerSecond = character.animation(for: state).framesPerSecond
+    func show(_ character: PixelCharacter, mood: PixelMood, animated: Bool) {
+        guard current == nil || current! != (mood, animated) else { return }
+        current = (mood, animated)
+        images = character.images(for: mood)
+        framesPerSecond = character.animation(for: mood).framesPerSecond
         needsLayout = true
         animate()
     }
@@ -133,7 +167,7 @@ final class PixelSpriteNSView: NSView {
         animation.duration = Double(images.count) / framesPerSecond
         animation.repeatCount = .infinity
         animation.isRemovedOnCompletion = false
-        animation.preferredFrameRateRange = CAFrameRateRange(minimum: 4, maximum: 15, preferred: 8)
+        animation.preferredFrameRateRange = CAFrameRateRange(minimum: 1, maximum: 15, preferred: 8)
         sprite.add(animation, forKey: "frames")
     }
 }

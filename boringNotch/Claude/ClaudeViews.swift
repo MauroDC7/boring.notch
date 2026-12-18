@@ -78,10 +78,11 @@ struct ClaudeSessionsView: View {
 
 private struct ClaudeSessionRow: View {
     let session: ClaudeSession
+    @ObservedObject private var store = ClaudeSessionStore.shared
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            PixelSpriteView(state: session.state, animated: session.state != .done)
+            PixelSpriteView(mood: store.mood(of: session), animated: session.state != .done)
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
