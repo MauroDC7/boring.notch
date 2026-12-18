@@ -14,6 +14,7 @@ extension Defaults.Keys {
     static let claudeAlertWhenDone = Key<Bool>("claudeAlertWhenDone", default: true)
     static let claudeAlertWhenNeeded = Key<Bool>("claudeAlertWhenNeeded", default: true)
     static let claudeSound = Key<Bool>("claudeSound", default: false)
+    static let claudeClickToJump = Key<Bool>("claudeClickToJump", default: true)
 }
 
 @MainActor
@@ -62,6 +63,41 @@ final class ClaudeIntegration: ObservableObject {
     }
 }
 
+/// Brings the user to where a session runs.
+enum ClaudeJump {
+    /// Editors that open a folder through a URL; that also works from the sandbox.
+    private static let editorSchemes = [
+        "com.microsoft.VSCode": "vscode",
+        "com.microsoft.VSCodeInsiders": "vscode-insiders",
+        "com.todesktop.230313mzl4w4u92": "cursor",
+        "com.exafunction.windsurf": "windsurf",
+        "com.vscodium": "vscodium",
+    ]
+
+    @MainActor
+    static func open(_ session: ClaudeSession) {
+        let editor = session.hostApp.flatMap { editorSchemes[$0] }
+            // Sessions from before the app was passed along: VS Code is the usual place.
+            ?? (session.hostApp == nil ? "vscode" : nil)
+
+        if let editor, let directory = session.projectDir,
+           let path = directory.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+           let url = URL(string: "\(editor)://file\(path)"),
+           NSWorkspace.shared.urlForApplication(toOpen: url) != nil {
+            // Focuses the window that already has this folder open.
+            NSWorkspace.shared.open(url)
+        } else if let app = session.hostApp,
+                  let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: app) {
+            // Terminals and Claude Desktop: the right app, not the exact tab.
+            let configuration = NSWorkspace.OpenConfiguration()
+            configuration.activates = true
+            NSWorkspace.shared.openApplication(at: appURL, configuration: configuration)
+        } else {
+            NSSound.beep()
+        }
+    }
+}
+
 struct ClaudeSettings: View {
     @ObservedObject private var integration = ClaudeIntegration.shared
     @Default(.claudeEnabled) private var enabled
@@ -84,6 +120,7 @@ struct ClaudeSettings: View {
                 Defaults.Toggle(key: .claudeAlertWhenDone) { Text("Als Claude klaar is of stopt") }
                 Defaults.Toggle(key: .claudeAlertWhenNeeded) { Text("Als Claude je nodig heeft") }
                 Defaults.Toggle(key: .claudeSound) { Text("Geluid afspelen") }
+                Defaults.Toggle(key: .claudeClickToJump) { Text("Klik opent het project") }
                 Button("Testmelding tonen") { ClaudeSessionStore.shared.showTestAlert() }
             } header: {
                 Text("Meldingen")

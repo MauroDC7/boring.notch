@@ -64,6 +64,15 @@ struct ContentView: View {
         return claude.figureState
     }
 
+    /// Click action for an alert, or nil when clicking should just open the notch.
+    private func claudeJump(to sessionID: String) -> (() -> Void)? {
+        guard Defaults[.claudeClickToJump], let session = claude.session(withID: sessionID) else { return nil }
+        return {
+            ClaudeJump.open(session)
+            claude.markSeen()
+        }
+    }
+
     private var computedChinWidth: CGFloat {
         var chinWidth: CGFloat = vm.closedNotchSize.width
 
@@ -272,7 +281,7 @@ struct ContentView: View {
 
                       if let alert = claude.alert, claudeFigure != nil, !coordinator.sneakPeek.show,
                          !coordinator.expandingView.show || coordinator.expandingView.type == .music {
-                          ClaudeAlertView(alert: alert)
+                          ClaudeAlertView(alert: alert, onSelect: claudeJump(to: alert.sessionID))
                               // Same width as the row above, so the notch stays centred on the hardware notch.
                               .frame(
                                   width: vm.closedNotchSize.width + 2 * max(0, vm.effectiveClosedNotchHeight - 12) - 4,

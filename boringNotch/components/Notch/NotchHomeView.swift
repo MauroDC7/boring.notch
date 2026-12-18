@@ -439,7 +439,14 @@ struct NotchHomeView: View {
             MusicPlayerView(albumArtNamespace: albumArtNamespace)
 
             if !claude.sessions.isEmpty {
-                ClaudeSessionsView(sessions: claude.sessions)
+                ClaudeSessionsView(
+                    sessions: claude.sessions,
+                    onSelect: Defaults[.claudeClickToJump]
+                        ? { session in
+                            ClaudeJump.open(session)
+                            vm.close()
+                        }
+                        : nil)
                     .frame(width: shouldShowCamera ? 170 : 215)
                     .transition(.opacity)
             }

@@ -1,6 +1,6 @@
 # Mauro Notch: ideeën en plan
 
-Stand: 17 december 2026. Kies op nummer wat je wilt. Niets hieronder is al gebouwd.
+Stand: 17 december 2026. Kies op nummer wat je wilt. ✅ = gebouwd.
 
 **Werk:** klein = één korte stap, middel = een paar onderdelen, groot = zorgvuldig ontwerpen en testen.
 **★** = mijn aanrader.
@@ -9,7 +9,7 @@ Stand: 17 december 2026. Kies op nummer wat je wilt. Niets hieronder is al gebou
 
 | # | Idee | Wat je eraan hebt | Werk |
 |---|---|---|---|
-| 1 ★ | **Klik en spring** | Klik op een sessie of melding en het project opent in VS Code. | Klein |
+| 1 ✅ | **Klik en spring** | Klik op een sessie of melding en je springt naar het project: hetzelfde venster in VS Code of Cursor, of de terminal of Claude Desktop waarin de sessie draait. | Gebouwd |
 | 2 ★ | **Toestaan of weigeren** | Je ziet de volledige opdracht en antwoordt vanuit de notch. | Groot |
 | 3 | **Vragen en plannen beantwoorden** | Een keuze van Claude aanklikken of een plan lezen en goedkeuren. Bouwt voort op 2. | Groot |
 | 4 | **Wat doet Claude nu?** | "Bewerkt ContentView.swift" of "Draait tests" in de open notch. | Klein |
@@ -67,8 +67,8 @@ Stand: 17 december 2026. Kies op nummer wat je wilt. Niets hieronder is al gebou
 
 De volgorde past zich aan je keuze aan.
 
-1. **Ronde 1, snel merkbaar: 1, 6 en 10.**
-   Klaar als: een klik het juiste project opent, je Mac na afloop weer gewoon slaapt, en het mannetje in rust geen meetbare CPU kost.
+1. **Ronde 1, snel merkbaar: 1 (gebouwd), 6 en 10.**
+   Klaar als: je Mac na afloop weer gewoon slaapt, en het mannetje in rust geen meetbare CPU kost.
 2. **Ronde 2, toestemming: 2.**
    Klaar als: de volledige opdracht altijd leesbaar is, een klik nooit bij de verkeerde vraag terechtkomt, en Claude gewoon zelf blijft vragen als de notch uit staat of je niet reageert.
    Daarna beslissen of 3 ook de moeite waard is.

@@ -24,6 +24,9 @@ COMMAND = (
     '-H "@$HOME/.config/mauro-notch/header" -H "Expect:" '
     '-H "Content-Type: application/json" '
     '-H "X-Notch-Project: ${CLAUDE_PROJECT_DIR##*/}" '
+    '-H "X-Notch-Dir: $CLAUDE_PROJECT_DIR" '
+    # The app the session runs in, so a click can jump back to it.
+    '-H "X-Notch-App: $__CFBundleIdentifier" '
     f"--data-binary @- {MARKER} 2>/dev/null || true"
 )
 

@@ -24,8 +24,10 @@ struct ClaudeHookEvent: Decodable {
     let lastAssistantMessage: String?
     let error: String?
     let backgroundTasks: [BackgroundTask]?
-    /// Project folder name, taken from a request header instead of the payload.
+    /// Taken from request headers instead of the payload.
     var project: String?
+    var projectDir: String?
+    var hostApp: String?
 
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id"
@@ -48,6 +50,9 @@ struct ClaudeSession: Identifiable, Equatable {
     let id: String
     var project: String
     var isPersonalProfile: Bool
+    /// Where to jump to on a click.
+    var projectDir: String?
+    var hostApp: String?
     var state: State
     var stateSince: Date
     var lastEvent: Date
@@ -171,6 +176,8 @@ final class ClaudeSessionStore: ObservableObject {
         present(ClaudeAlert(sessionID: "test", project: "Test", state: .done, text: "Zo ziet een melding eruit"))
     }
 
+    func session(withID id: String) -> ClaudeSession? { session(id) }
+
     private func session(_ id: String) -> ClaudeSession? {
         sessions.first { $0.id == id }
     }
@@ -186,6 +193,8 @@ final class ClaudeSessionStore: ObservableObject {
             session.state = state
             session.summary = summary
             session.seen = seen
+            session.projectDir = event.projectDir ?? session.projectDir ?? event.cwd
+            session.hostApp = event.hostApp ?? session.hostApp
             sessions[index] = session
         } else {
             let folder = event.project.flatMap { $0.isEmpty ? nil : $0 }
@@ -194,6 +203,7 @@ final class ClaudeSessionStore: ObservableObject {
                 ClaudeSession(
                     id: event.sessionID, project: folder,
                     isPersonalProfile: event.transcriptPath?.contains("/.claude-personal/") ?? false,
+                    projectDir: event.projectDir ?? event.cwd, hostApp: event.hostApp,
                     state: state, stateSince: now, lastEvent: now, summary: summary, seen: seen),
                 at: 0)
         }

@@ -127,11 +127,13 @@ final class ClaudeHookServer: @unchecked Sendable {
                 }
             case .rejected(let status):
                 self.respond(status, on: connection)
-            case .accepted(let body, let project):
+            case .accepted(let body, let context):
                 // Answer first: a hook should never wait for the notch.
                 self.respond("204 No Content", on: connection)
                 if var event = try? JSONDecoder().decode(ClaudeHookEvent.self, from: body) {
-                    event.project = project
+                    event.project = context.project
+                    event.projectDir = context.directory
+                    event.hostApp = context.app
                     self.onEvent(event)
                 }
             }
@@ -150,7 +152,15 @@ final class ClaudeHookServer: @unchecked Sendable {
     enum ParseResult: Equatable {
         case incomplete
         case rejected(String)
-        case accepted(body: Data, project: String?)
+        case accepted(body: Data, context: Context)
+    }
+
+    /// Details the hook command adds as headers, because they are not in the payload.
+    struct Context: Equatable {
+        var project: String?
+        var directory: String?
+        /// Bundle id of the app the session runs in, e.g. com.microsoft.VSCode.
+        var app: String?
     }
 
     static func parse(_ data: Data, token: String) -> ParseResult {
@@ -176,6 +186,9 @@ final class ClaudeHookServer: @unchecked Sendable {
 
         let body = data[separator.upperBound...]
         guard body.count >= length else { return .incomplete }
-        return .accepted(body: Data(body.prefix(length)), project: headers["x-notch-project"])
+        func value(_ name: String) -> String? { headers[name].flatMap { $0.isEmpty ? nil : $0 } }
+        return .accepted(
+            body: Data(body.prefix(length)),
+            context: Context(project: value("x-notch-project"), directory: value("x-notch-dir"), app: value("x-notch-app")))
     }
 }

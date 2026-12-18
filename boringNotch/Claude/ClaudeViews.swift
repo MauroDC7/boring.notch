@@ -28,8 +28,13 @@ extension ClaudeSession.State {
 /// The line that drops out of the closed notch when Claude finishes or needs an answer.
 struct ClaudeAlertView: View {
     let alert: ClaudeAlert
+    var onSelect: (() -> Void)?
 
     var body: some View {
+        ClickableRow(onSelect: onSelect, help: "Open project", inset: 0) { content }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 5) {
                 Circle().fill(alert.state.color).frame(width: 6, height: 6)
@@ -54,11 +59,16 @@ struct ClaudeAlertView: View {
 /// The list of sessions in the open notch.
 struct ClaudeSessionsView: View {
     let sessions: [ClaudeSession]
+    var onSelect: ((ClaudeSession) -> Void)?
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(sessions) { ClaudeSessionRow(session: $0) }
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(sessions) { session in
+                    ClickableRow(onSelect: onSelect.map { select in { select(session) } }, help: "Open project") {
+                        ClaudeSessionRow(session: session)
+                    }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -98,5 +108,33 @@ private struct ClaudeSessionRow: View {
             .font(.caption)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Makes a row clickable with a light hover, or leaves it as is without an action.
+private struct ClickableRow<Content: View>: View {
+    let onSelect: (() -> Void)?
+    let help: String
+    var inset: CGFloat = 4
+    @ViewBuilder let content: () -> Content
+    @State private var hovering = false
+
+    var body: some View {
+        if let onSelect {
+            Button(action: onSelect) {
+                content()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(inset)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(.white.opacity(hovering && inset > 0 ? 0.08 : 0)))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { hovering = $0 }
+            .help(help)
+        } else {
+            content().padding(inset)
+        }
     }
 }
