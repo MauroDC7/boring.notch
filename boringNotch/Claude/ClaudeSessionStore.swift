@@ -15,6 +15,34 @@ struct ClaudeHookEvent: Decodable {
         let type: String?
     }
 
+    /// The few tool arguments that say what Claude is doing. Never fails: unknown shapes give nils.
+    struct ToolInput: Decodable {
+        var filePath, command, description, pattern, query, url, skill: String?
+
+        enum CodingKeys: String, CodingKey {
+            case filePath = "file_path", notebookPath = "notebook_path"
+            case command, description, pattern, query, url, skill
+        }
+
+        init(filePath: String? = nil, command: String? = nil, description: String? = nil,
+             pattern: String? = nil, query: String? = nil, url: String? = nil, skill: String? = nil) {
+            (self.filePath, self.command, self.description) = (filePath, command, description)
+            (self.pattern, self.query, self.url, self.skill) = (pattern, query, url, skill)
+        }
+
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+            func text(_ key: CodingKeys) -> String? { try? c.decodeIfPresent(String.self, forKey: key) }
+            filePath = text(.filePath) ?? text(.notebookPath)
+            command = text(.command)
+            description = text(.description)
+            pattern = text(.pattern)
+            query = text(.query)
+            url = text(.url)
+            skill = text(.skill)
+        }
+    }
+
     let sessionID: String
     let name: String
     let cwd: String?
@@ -24,6 +52,8 @@ struct ClaudeHookEvent: Decodable {
     let lastAssistantMessage: String?
     let error: String?
     let backgroundTasks: [BackgroundTask]?
+    let toolName: String?
+    let toolInput: ToolInput?
     /// Taken from request headers instead of the payload.
     var project: String?
     var projectDir: String?
@@ -39,6 +69,8 @@ struct ClaudeHookEvent: Decodable {
         case lastAssistantMessage = "last_assistant_message"
         case error
         case backgroundTasks = "background_tasks"
+        case toolName = "tool_name"
+        case toolInput = "tool_input"
     }
 }
 
@@ -57,6 +89,8 @@ struct ClaudeSession: Identifiable, Equatable {
     var stateSince: Date
     var lastEvent: Date
     var summary: String = ""
+    /// What Claude is doing right now, e.g. "Bewerkt ContentView.swift". Only while working.
+    var activity: String?
     /// False while a finished session has not been looked at in the open notch yet.
     var seen: Bool = true
 }
@@ -95,21 +129,26 @@ final class ClaudeSessionStore: ObservableObject {
 
     func handle(_ event: ClaudeHookEvent, now: Date = Date()) {
         // Subagents share the session id; only their tool use is interesting (as a sign of life).
-        let isToolUse = event.name == "PostToolUse" || event.name == "PostToolUseFailure"
+        let isToolUse = ["PreToolUse", "PostToolUse", "PostToolUseFailure"].contains(event.name)
         if event.agentID != nil && !isToolUse && event.name != "Notification" { return }
 
         switch event.name {
         case "UserPromptSubmit":
             if alert?.sessionID == event.sessionID { dismissAlert() }
             update(event, to: .working, now: now, restart: true)
+            setActivity("Denkt na", for: event.sessionID)
 
-        case "PostToolUse", "PostToolUseFailure":
+        case "PreToolUse", "PostToolUse", "PostToolUseFailure":
             if let session = session(event.sessionID), session.state == .done || session.state == .failed {
                 // A straggler from a background agent or a late delivery must not reopen a finished turn.
                 guard event.agentID == nil, now.timeIntervalSince(session.stateSince) > 1 else { return }
             }
             if alert?.sessionID == event.sessionID { dismissAlert() }
             update(event, to: .working, now: now)
+            if event.name == "PreToolUse",
+               let text = Self.activity(tool: event.toolName, input: event.toolInput) {
+                setActivity(text, for: event.sessionID)
+            }
 
         case "Notification":
             switch event.notificationType {
@@ -195,6 +234,7 @@ final class ClaudeSessionStore: ObservableObject {
             session.seen = seen
             session.projectDir = event.projectDir ?? session.projectDir ?? event.cwd
             session.hostApp = event.hostApp ?? session.hostApp
+            if state != .working { session.activity = nil }
             sessions[index] = session
         } else {
             let folder = event.project.flatMap { $0.isEmpty ? nil : $0 }
@@ -207,6 +247,12 @@ final class ClaudeSessionStore: ObservableObject {
                     state: state, stateSince: now, lastEvent: now, summary: summary, seen: seen),
                 at: 0)
         }
+    }
+
+    private func setActivity(_ text: String, for id: String) {
+        guard let index = sessions.firstIndex(where: { $0.id == id }),
+              sessions[index].activity != text else { return }
+        sessions[index].activity = text
     }
 
     // MARK: - Alerts
@@ -275,6 +321,46 @@ final class ClaudeSessionStore: ObservableObject {
             return line.count > 140 ? String(line.prefix(139)) + "…" : line
         }
         return ""
+    }
+
+    /// A short Dutch line for a tool call; nil keeps the previous line.
+    nonisolated static func activity(tool: String?, input: ClaudeHookEvent.ToolInput?) -> String? {
+        guard let tool else { return nil }
+        let input = input ?? ClaudeHookEvent.ToolInput()
+        let file = input.filePath.map { ($0 as NSString).lastPathComponent }
+
+        func short(_ text: String?, _ limit: Int = 60) -> String? {
+            guard let line = text?.split(separator: "\n").first?.trimmingCharacters(in: .whitespaces),
+                  !line.isEmpty else { return nil }
+            return line.count > limit ? String(line.prefix(limit - 1)) + "…" : line
+        }
+
+        switch tool {
+        case "Read": return file.map { "Leest \($0)" } ?? "Leest een bestand"
+        case "Edit", "MultiEdit", "NotebookEdit": return file.map { "Bewerkt \($0)" } ?? "Bewerkt een bestand"
+        case "Write": return file.map { "Schrijft \($0)" } ?? "Schrijft een bestand"
+        case "Bash", "PowerShell":
+            // Claude's own description reads better than the raw command.
+            if let text = short(input.description) { return text }
+            return short(input.command).map { "Voert uit: \($0)" } ?? "Voert een opdracht uit"
+        case "Grep": return short(input.pattern, 40).map { "Zoekt naar \"\($0)\"" } ?? "Zoekt in de code"
+        case "Glob": return short(input.pattern, 40).map { "Zoekt bestanden \($0)" } ?? "Zoekt bestanden"
+        case "WebSearch": return short(input.query, 50).map { "Zoekt online: \($0)" } ?? "Zoekt online"
+        case "WebFetch":
+            let host = input.url.flatMap { URL(string: $0)?.host() }
+            return host.map { "Leest \($0)" } ?? "Leest een webpagina"
+        case "Agent", "Task": return short(input.description).map { "Hulp-agent: \($0)" } ?? "Start een hulp-agent"
+        case "Skill": return short(input.skill).map { "Gebruikt \($0)" } ?? "Gebruikt een vaardigheid"
+        case "TodoWrite", "TaskCreate", "TaskUpdate": return "Werkt de takenlijst bij"
+        case "AskUserQuestion", "ExitPlanMode", "EnterPlanMode", "ToolSearch": return nil
+        default:
+            if tool.hasPrefix("mcp__") {
+                // mcp__server__tool_name -> "Gebruikt tool name"
+                let name = tool.split(separator: "_", omittingEmptySubsequences: true).dropFirst(2).joined(separator: " ")
+                return name.isEmpty ? "Gebruikt een koppeling" : "Gebruikt \(name)"
+            }
+            return "Gebruikt \(tool)"
+        }
     }
 
     nonisolated static func describe(error: String?) -> String {

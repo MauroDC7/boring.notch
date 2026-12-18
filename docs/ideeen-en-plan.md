@@ -12,7 +12,7 @@ Stand: 17 december 2026. Kies op nummer wat je wilt. ✅ = gebouwd.
 | 1 ✅ | **Klik en spring** | Klik op een sessie of melding en je springt naar het project: hetzelfde venster in VS Code of Cursor, of de terminal of Claude Desktop waarin de sessie draait. | Gebouwd |
 | 2 ★ | **Toestaan of weigeren** | Je ziet de volledige opdracht en antwoordt vanuit de notch. | Groot |
 | 3 | **Vragen en plannen beantwoorden** | Een keuze van Claude aanklikken of een plan lezen en goedkeuren. Bouwt voort op 2. | Groot |
-| 4 | **Wat doet Claude nu?** | "Bewerkt ContentView.swift" of "Draait tests" in de open notch. | Klein |
+| 4 ✅ | **Wat doet Claude nu?** | "Bewerkt ContentView.swift" of "Zoekt naar …" onder elke bezige sessie in de open notch. | Gebouwd |
 | 5 | **Verbruik en limiet** | Hoeveel van je 5-uurs- en weeklimiet op is, en wanneer die vernieuwt. Zie "Eerst uitzoeken". | Middel |
 | 6 ★ | **Mac wakker houden** | Je Mac valt niet vanzelf in slaap zolang Claude bezig is. Dichtklappen blijft gewoon slapen. | Klein |
 | 7 | **Herinnering** | Nog een seintje als Claude al vijf minuten op je wacht. | Klein |
@@ -67,7 +67,7 @@ Stand: 17 december 2026. Kies op nummer wat je wilt. ✅ = gebouwd.
 
 De volgorde past zich aan je keuze aan.
 
-1. **Ronde 1, snel merkbaar: 1 (gebouwd), 6 en 10.**
+1. **Ronde 1, snel merkbaar: 1 en 4 (gebouwd), 6 en 10.**
    Klaar als: je Mac na afloop weer gewoon slaapt, en het mannetje in rust geen meetbare CPU kost.
 2. **Ronde 2, toestemming: 2.**
    Klaar als: de volledige opdracht altijd leesbaar is, een klik nooit bij de verkeerde vraag terechtkomt, en Claude gewoon zelf blijft vragen als de notch uit staat of je niet reageert.

@@ -35,6 +35,8 @@ EVENTS = {
     "UserPromptSubmit": (None, False),
     "Notification": (
         "permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input|idle_prompt", False),
+    # Before each tool, to show what Claude is doing right now.
+    "PreToolUse": (None, True),
     "PostToolUse": (None, True),
     "PostToolUseFailure": (None, True),
     "Stop": (None, False),

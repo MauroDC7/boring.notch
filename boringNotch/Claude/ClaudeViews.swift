@@ -101,7 +101,11 @@ private struct ClaudeSessionRow: View {
                         Text(session.stateSince, style: .timer).monospacedDigit().foregroundStyle(.gray)
                     }
                 }
-                if !session.summary.isEmpty {
+                if session.state == .working, let activity = session.activity {
+                    Text(activity).foregroundStyle(.gray).lineLimit(1).truncationMode(.middle)
+                        .contentTransition(.opacity)
+                        .animation(.smooth(duration: 0.2), value: activity)
+                } else if !session.summary.isEmpty {
                     Text(session.summary).foregroundStyle(.gray).lineLimit(2)
                 }
             }
