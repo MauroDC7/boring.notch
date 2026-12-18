@@ -42,6 +42,33 @@ extension ClaudeSession.State {
     }
 }
 
+/// The characters to choose from. The raw value is stored in the settings.
+enum PixelCharacterID: String, CaseIterable, Identifiable {
+    case spiky, bolletje, blokje, vlammetje, clawd
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .spiky: return "Spiky"
+        case .bolletje: return "Bolletje"
+        case .blokje: return "Blokje"
+        case .vlammetje: return "Vlammetje"
+        case .clawd: return "Claude"
+        }
+    }
+
+    var character: PixelCharacter {
+        switch self {
+        case .spiky: return .spiky
+        case .bolletje: return .bolletje
+        case .blokje: return .blokje
+        case .vlammetje: return .vlammetje
+        case .clawd: return .clawd
+        }
+    }
+}
+
 struct PixelCharacter {
     /// Colour per character in the grids; anything not listed is transparent.
     let palette: [Character: UInt32]
@@ -93,7 +120,7 @@ struct PixelCharacter {
 }
 
 struct PixelSpriteView: NSViewRepresentable {
-    var character: PixelCharacter = .spiky
+    var character: PixelCharacterID = .spiky
     let mood: PixelMood
     var animated = true
 
@@ -108,7 +135,7 @@ final class PixelSpriteNSView: NSView {
     private let sprite = CALayer()
     private var images: [CGImage] = []
     private var framesPerSecond = 1.0
-    private var current: (mood: PixelMood, animated: Bool)?
+    private var current: (character: PixelCharacterID, mood: PixelMood, animated: Bool)?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -120,11 +147,11 @@ final class PixelSpriteNSView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func show(_ character: PixelCharacter, mood: PixelMood, animated: Bool) {
-        guard current == nil || current! != (mood, animated) else { return }
-        current = (mood, animated)
-        images = character.images(for: mood)
-        framesPerSecond = character.animation(for: mood).framesPerSecond
+    func show(_ id: PixelCharacterID, mood: PixelMood, animated: Bool) {
+        guard current == nil || current! != (id, mood, animated) else { return }
+        current = (id, mood, animated)
+        images = id.character.images(for: mood)
+        framesPerSecond = id.character.animation(for: mood).framesPerSecond
         needsLayout = true
         animate()
     }

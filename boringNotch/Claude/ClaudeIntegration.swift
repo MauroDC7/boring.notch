@@ -17,7 +17,11 @@ extension Defaults.Keys {
     static let claudeClickToJump = Key<Bool>("claudeClickToJump", default: true)
     static let characterSleeps = Key<Bool>("characterSleeps", default: true)
     static let characterDances = Key<Bool>("characterDances", default: true)
+    /// Shown while sleeping, dancing and for the test alert.
+    static let favoriteCharacter = Key<PixelCharacterID>("favoriteCharacter", default: .spiky)
 }
+
+extension PixelCharacterID: Defaults.Serializable {}
 
 @MainActor
 final class ClaudeIntegration: ObservableObject {
@@ -129,17 +133,45 @@ struct ClaudeSettings: View {
             }
             .disabled(!enabled)
             Section {
+                FavoriteCharacterPicker()
                 Defaults.Toggle(key: .characterSleeps) { Text("Slaapt als er niets gebeurt") }
                 Defaults.Toggle(key: .characterDances) { Text("Danst als er muziek speelt") }
             } header: {
                 Text("Mannetje")
             } footer: {
-                Text("Bij een lange opdracht gaat hij vanzelf zweten.")
+                Text("Elke Claude-sessie krijgt een eigen mannetje, steeds hetzelfde per project. Je favoriet slaapt en danst. Bij een lange opdracht gaat het mannetje vanzelf zweten.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Claude")
+    }
+}
+
+/// The five characters side by side; the chosen one gets a ring.
+private struct FavoriteCharacterPicker: View {
+    @Default(.favoriteCharacter) private var favorite
+
+    var body: some View {
+        LabeledContent("Favoriet") {
+            HStack(spacing: 6) {
+                ForEach(PixelCharacterID.allCases) { id in
+                    Button { favorite = id } label: {
+                        PixelSpriteView(character: id, mood: .cheering, animated: false)
+                            .frame(width: 28, height: 28)
+                            .padding(4)
+                            .background(RoundedRectangle(cornerRadius: 6).fill(.black))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .strokeBorder(favorite == id ? Color.accentColor : .clear, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .help(id.name)
+                    .accessibilityLabel(id.name)
+                    .accessibilityAddTraits(favorite == id ? .isSelected : [])
+                }
+            }
+        }
     }
 }

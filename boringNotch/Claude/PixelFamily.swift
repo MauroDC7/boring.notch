@@ -1,18 +1,18 @@
 //
-//  SpikyCharacter.swift
+//  PixelFamily.swift
 //  boringNotch
 //
-//  The spiky character with orange boots, on a 24x24 grid. Every pose is
-//  put together from the same parts, so it stays the same figure throughout.
+//  Spiky and his family on a 24x24 grid. They share eyes, gloves and boots and
+//  differ in body and boot colour; every pose is put together from the same parts.
 //
 
 /// A 24x24 canvas on which parts are stacked; "." is transparent.
-private struct PixelCanvas {
+struct PixelCanvas {
     private(set) var cells = [[Character]](repeating: [Character](repeating: ".", count: 24), count: 24)
 
     var rows: [String] { cells.map { String($0) } }
 
-    private mutating func set(_ x: Int, _ y: Int, _ key: Character) {
+    mutating func set(_ x: Int, _ y: Int, _ key: Character) {
         if (0..<24).contains(x), (0..<24).contains(y) { cells[y][x] = key }
     }
 
@@ -31,25 +31,8 @@ private struct PixelCanvas {
 }
 
 extension PixelCharacter {
-    static let spiky: PixelCharacter = {
-        let body = [
-            "...........W............",
-            "..........WKW...........",
-            "..........WKW...WW......",
-            "..WWW....WKKKWWWKW......",
-            "..WKKWWWWKKKKKKKKWWWW...",
-            "...WKKKKKKKKKKKKKKKKW...",
-            "...WKKKKKKKKKKKKKKKW....",
-            "....WKKKKKKKKKKKKKKKW...",
-            "...WKKKKKKKKKKKKKKKKKWW.",
-            ".WWKKKKKKKKKKKKKKKKKKKKW",
-            "WKKKKKKKKKKKKKKKKKKKWWW.",
-            ".WWKKKKKKKKKKKKKKKKW....",
-            "...WKKKKKKKKKKKKKKKKW...",
-            "..WWKKKKKKKKKKKKKKWW....",
-            "....WKKKKKKKKKKKKW......",
-            "....WWWWWWWWWWWWW.......",
-        ]
+    /// Builds every animation for a body; only the boots and a few accents change colour.
+    static func family(body: [String], boots: (UInt32, UInt32, UInt32), accents: [Character: UInt32] = [:]) -> PixelCharacter {
         let eyes = [
             "...............FF",
             "..............FPPF",
@@ -185,9 +168,9 @@ extension PixelCharacter {
         return PixelCharacter(
             palette: [
                 "W": 0xFFF3DF, "F": 0xFFF3DF, "s": 0xCDBDA5, "K": 0x161616, "P": 0x000000,
-                "G": 0x4A4A4A, "O": 0xFF5A00, "o": 0xC93400, "H": 0xFFE2C4, "R": 0x6B6B6B,
-            "B": 0x6EC6FF,
-            ],
+                "G": 0x4A4A4A, "R": 0x6B6B6B, "B": 0x6EC6FF,
+                "O": boots.0, "o": boots.1, "H": boots.2,
+            ].merging(accents) { _, accent in accent },
             working: PixelAnimation(frames: walking, framesPerSecond: 5),
             waving: PixelAnimation(frames: waving, framesPerSecond: 3),
             cheering: PixelAnimation(
@@ -198,5 +181,89 @@ extension PixelCharacter {
             sleeping: PixelAnimation(frames: sleeping, framesPerSecond: 1.5),
             dancing: PixelAnimation(
                 frames: [danceLeft, bop, danceRight, bop, jump, bop], framesPerSecond: 4))
-    }()
+    }
+
+    static let spiky = family(body: spikyBody, boots: (0xFF5A00, 0xC93400, 0xFFE2C4))
+    static let bolletje = family(body: bolletjeBody, boots: (0x3DBE5A, 0x23863A, 0xD8F5DC), accents: ["L": 0x5FD86F])
+    static let blokje = family(body: blokjeBody, boots: (0x2F80ED, 0x1B57A8, 0xD6E6FF), accents: ["A": 0xFF3B30])
+    static let vlammetje = family(body: vlammetjeBody, boots: (0xE53935, 0x9E1F1C, 0xFFD6D3), accents: ["Y": 0xFFC93C])
+
+    private static let spikyBody = [
+        "...........W............",
+        "..........WKW...........",
+        "..........WKW...WW......",
+        "..WWW....WKKKWWWKW......",
+        "..WKKWWWWKKKKKKKKWWWW...",
+        "...WKKKKKKKKKKKKKKKKW...",
+        "...WKKKKKKKKKKKKKKKW....",
+        "....WKKKKKKKKKKKKKKKW...",
+        "...WKKKKKKKKKKKKKKKKKWW.",
+        ".WWKKKKKKKKKKKKKKKKKKKKW",
+        "WKKKKKKKKKKKKKKKKKKKWWW.",
+        ".WWKKKKKKKKKKKKKKKKW....",
+        "...WKKKKKKKKKKKKKKKKW...",
+        "..WWKKKKKKKKKKKKKKWW....",
+        "....WKKKKKKKKKKKKW......",
+        "....WWWWWWWWWWWWW.......",
+    ]
+
+    /// Round, with a leaf on top.
+    private static let bolletjeBody = [
+        "............LL",
+        "...........LLL",
+        "..........WLWWWW",
+        ".......WWWKKKKKKWW",
+        "......WKKKKKKKKKKKW",
+        ".....WKKKKKKKKKKKKKW",
+        "....WKKKKKKKKKKKKKKKW",
+        "....WKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "....WKKKKKKKKKKKKKKKW",
+        "....WKKKKKKKKKKKKKKKW",
+        ".....WWKKKKKKKKKKKWW",
+        ".......WWWWWWWWWWW",
+    ]
+
+    /// A square robot with an antenna light and bolts on the sides.
+    private static let blokjeBody = [
+        "...........AA",
+        "...........AA",
+        "............W",
+        "..WWWWWWWWWWWWWWWWWWW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "WWWKKKKKKKKKKKKKKKKKWWW",
+        "WWWKKKKKKKKKKKKKKKKKWWW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WKKKKKKKKKKKKKKKKKW",
+        "..WWWWWWWWWWWWWWWWWWW",
+    ]
+
+    /// Flames with glowing tips.
+    private static let vlammetjeBody = [
+        "............Y",
+        "...........YWY",
+        "......Y....WKKW",
+        ".....YWY..WKKKW...Y",
+        ".....WKKW.WKKKKW.YWY",
+        "....WKKKKWKKKKKKWKKW",
+        "....WKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKKW",
+        "...WKKKKKKKKKKKKKKKKW",
+        "....WKKKKKKKKKKKKKKKW",
+        ".....WKKKKKKKKKKKKKW",
+        "......WWWWWWWWWWWWW",
+    ]
 }

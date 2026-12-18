@@ -89,6 +89,8 @@ struct ClaudeSession: Identifiable, Equatable {
     var stateSince: Date
     var lastEvent: Date
     var summary: String = ""
+    /// Each session has its own character, the same one for a project where possible.
+    var character: PixelCharacterID = .spiky
     /// What Claude is doing right now, e.g. "Bewerkt ContentView.swift". Only while working.
     var activity: String?
     /// False while a finished session has not been looked at in the open notch yet.
@@ -121,22 +123,17 @@ final class ClaudeSessionStore: ObservableObject {
     static let sweatAfter: TimeInterval = 3 * 60
     private var alertTask: Task<Void, Never>?
 
-    /// What the character in the closed notch should be doing; nil hides it.
-    var figureState: ClaudeSession.State? {
-        if let alert { return alert.state }
-        if sessions.contains(where: { $0.state == .needsYou }) { return .needsYou }
-        if sessions.contains(where: { $0.state == .working }) { return .working }
-        return sessions.first(where: { !$0.seen })?.state
-    }
-
-    /// The same as `figureState`, with sweating once Claude has been busy for a while.
-    func figureMood(now: Date = Date()) -> PixelMood? {
-        guard let state = figureState else { return nil }
-        if state == .working, alert == nil,
-           sessions.contains(where: { mood(of: $0, now: now) == .sweating }) {
-            return .sweating
+    /// The character in the closed notch and what it is doing; nil hides it.
+    /// The character is nil when the session is unknown, such as for the test alert.
+    func figure(now: Date = Date()) -> (mood: PixelMood, character: PixelCharacterID?)? {
+        if let alert { return (alert.state.mood, session(alert.sessionID)?.character) }
+        if let waiting = sessions.first(where: { $0.state == .needsYou }) { return (.waving, waiting.character) }
+        let working = sessions.filter { $0.state == .working }
+        if let busy = working.first(where: { mood(of: $0, now: now) == .sweating }) ?? working.first {
+            return (mood(of: busy, now: now), busy.character)
         }
-        return state.mood
+        if let unseen = sessions.first(where: { !$0.seen }) { return (unseen.state.mood, unseen.character) }
+        return nil
     }
 
     func mood(of session: ClaudeSession, now: Date = Date()) -> PixelMood {
@@ -266,7 +263,8 @@ final class ClaudeSessionStore: ObservableObject {
                     id: event.sessionID, project: folder,
                     isPersonalProfile: event.transcriptPath?.contains("/.claude-personal/") ?? false,
                     projectDir: event.projectDir ?? event.cwd, hostApp: event.hostApp,
-                    state: state, stateSince: now, lastEvent: now, summary: summary, seen: seen),
+                    state: state, stateSince: now, lastEvent: now, summary: summary,
+                    character: Self.character(for: folder, besides: sessions), seen: seen),
                 at: 0)
         }
     }
@@ -275,6 +273,21 @@ final class ClaudeSessionStore: ObservableObject {
         guard let index = sessions.firstIndex(where: { $0.id == id }),
               sessions[index].activity != text else { return }
         sessions[index].activity = text
+    }
+
+    /// The project's own character, unless another project already shows it: then the next free one.
+    nonisolated static func character(for project: String, besides others: [ClaudeSession]) -> PixelCharacterID {
+        if let same = others.first(where: { $0.project == project }) { return same.character }
+        let all = PixelCharacterID.allCases
+        // FNV-1a, because String.hashValue changes with every launch.
+        var hash: UInt64 = 0xcbf29ce484222325
+        for byte in project.utf8 { hash = (hash ^ UInt64(byte)) &* 0x100000001b3 }
+        let start = Int(hash % UInt64(all.count))
+        let taken = Set(others.map(\.character))
+        for step in 0..<all.count where !taken.contains(all[(start + step) % all.count]) {
+            return all[(start + step) % all.count]
+        }
+        return all[start]
     }
 
     // MARK: - Alerts

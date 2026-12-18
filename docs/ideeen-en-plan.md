@@ -25,7 +25,7 @@ Stand: 17 december 2026. Kies op nummer wat je wilt. ✅ = gebouwd.
 |---|---|---|---|
 | 10 ✅ | **Levend mannetje** | Slaapt als er niets gebeurt, danst bij muziek en zweet als Claude langer dan 3 minuten bezig is. Je muis volgen is bewust weggelaten: dan moet de app al je muisbewegingen bijhouden. | Gebouwd |
 | 11 | **Mini-mannetjes** | Eén kleintje per hulp-agent die Claude aan het werk zet. | Middel |
-| 12 | **Kleur per project** | Andere kleur laarzen per project, zodat je meteen ziet wie er klaar is. | Klein |
+| 12 ✅ | **Mannetje per project** | Vijf mannetjes (Spiky, Bolletje, Blokje, Vlammetje en Claude). Elke sessie krijgt er een, steeds hetzelfde per project; je favoriet slaapt en danst. | Gebouwd |
 | 13 | **Outfits** | Kerstmuts in december, feesthoed op je verjaardag. | Klein |
 | 14 | **Aaien** | Klik op hem en hij reageert, elke keer net anders. | Klein |
 | 15 | **Eigen geluidjes** | Een eigen geluid voor klaar, wachten en fout. | Klein |

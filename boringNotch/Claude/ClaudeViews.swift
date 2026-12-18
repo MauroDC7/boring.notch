@@ -82,7 +82,7 @@ private struct ClaudeSessionRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            PixelSpriteView(mood: store.mood(of: session), animated: session.state != .done)
+            PixelSpriteView(character: session.character, mood: store.mood(of: session), animated: session.state != .done)
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
