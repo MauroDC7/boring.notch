@@ -25,6 +25,8 @@ struct ContentView: View {
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var claude = ClaudeSessionStore.shared
     @ObservedObject var notices = NoticeCenter.shared
+    // Only publishes when it starts, pauses or stops, not while it counts.
+    @ObservedObject var focus = FocusTimer.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
 
@@ -74,6 +76,11 @@ struct ContentView: View {
             && !musicManager.isPlaying && musicManager.isPlayerIdle && characterSleeps
     }
 
+    /// The focus timer takes the left side of whatever the closed notch shows.
+    private var showsFocusRing: Bool {
+        focus.isActive && vm.notchState == .closed && !vm.hideOnClosed
+    }
+
     /// Click action for an alert, or nil when clicking should just open the notch.
     private func claudeJump(to sessionID: String) -> (() -> Void)? {
         guard Defaults[.claudeClickToJump], let session = claude.session(withID: sessionID) else { return nil }
@@ -108,6 +115,8 @@ struct ContentView: View {
             && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace]
             && !vm.hideOnClosed
         {
+            chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
+        } else if !coordinator.expandingView.show && showsFocusRing {
             chinWidth += (2 * max(0, vm.effectiveClosedNotchHeight - 12) + 20)
         }
 
@@ -294,6 +303,8 @@ struct ContentView: View {
                           ClaudeLiveActivity(.sleeping, character: favoriteCharacter)
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
                           BoringFaceAnimation()
+                      } else if !coordinator.expandingView.show && showsFocusRing {
+                          ClosedRow { Color.clear }
                        } else if vm.notchState == .open {
                            BoringHeader()
                                .frame(height: max(24, vm.effectiveClosedNotchHeight))
@@ -387,12 +398,7 @@ struct ContentView: View {
     func BoringFaceAnimation() -> some View {
         HStack {
             HStack {
-                Rectangle()
-                    .fill(.clear)
-                    .frame(
-                        width: max(0, vm.effectiveClosedNotchHeight - 12),
-                        height: max(0, vm.effectiveClosedNotchHeight - 12)
-                    )
+                LeftSlot()
                 Rectangle()
                     .fill(.black)
                     .frame(width: vm.closedNotchSize.width - 20)
@@ -404,36 +410,56 @@ struct ContentView: View {
         )
     }
 
-    @ViewBuilder
     func ClaudeLiveActivity(_ mood: PixelMood, character: PixelCharacterID) -> some View {
+        ClosedRow {
+            PixelSpriteView(character: character, mood: mood)
+                .accessibilityLabel(mood.label)
+        }
+    }
+
+    /// The same space on both sides, so the row stays centred on the hardware notch.
+    func ClosedRow(@ViewBuilder right: () -> some View) -> some View {
         let side = max(0, vm.effectiveClosedNotchHeight - 12)
-        HStack {
-            Color.clear.frame(width: side, height: side)
+        return HStack {
+            LeftSlot()
             Rectangle()
                 .fill(.black)
                 .frame(width: vm.closedNotchSize.width - 20)
-            PixelSpriteView(character: character, mood: mood)
-                .frame(width: side, height: side)
-                .accessibilityLabel(mood.label)
+            right().frame(width: side, height: side)
         }
         .frame(height: vm.effectiveClosedNotchHeight, alignment: .center)
+    }
+
+    /// The focus timer while it runs, otherwise empty space.
+    @ViewBuilder
+    func LeftSlot() -> some View {
+        let side = max(0, vm.effectiveClosedNotchHeight - 12)
+        if showsFocusRing {
+            FocusRing(side: side)
+        } else {
+            Color.clear.frame(width: side, height: side)
+        }
     }
 
     @ViewBuilder
     func MusicLiveActivity() -> some View {
         HStack {
-            Image(nsImage: musicManager.albumArt)
-                .resizable()
-                .clipped()
-                .clipShape(
-                    RoundedRectangle(
-                        cornerRadius: MusicPlayerImageSizes.cornerRadiusInset.closed)
-                )
-                .matchedGeometryEffect(id: "albumArt", in: albumArtNamespace)
-                .frame(
-                    width: max(0, vm.effectiveClosedNotchHeight - 12),
-                    height: max(0, vm.effectiveClosedNotchHeight - 12)
-                )
+            if showsFocusRing {
+                LeftSlot()
+            } else {
+                Image(nsImage: musicManager.albumArt)
+                    .resizable()
+                    .clipped()
+                    .clipShape(
+                        RoundedRectangle(
+                            cornerRadius: MusicPlayerImageSizes.cornerRadiusInset.closed)
+                    )
+                    .matchedGeometryEffect(id: "albumArt", in: albumArtNamespace)
+                    .frame(
+                        width: max(0, vm.effectiveClosedNotchHeight - 12),
+                        height: max(0, vm.effectiveClosedNotchHeight - 12)
+                    )
+            }
 
             Rectangle()
                 .fill(.black)
