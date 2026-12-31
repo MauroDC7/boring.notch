@@ -9,6 +9,7 @@ import Cocoa
 import SkyLightWindow
 import Defaults
 import Combine
+import SwiftUI
 
 extension SkyLightOperator {
     func undelegateWindow(_ window: NSWindow) {
@@ -29,6 +30,11 @@ extension SkyLightOperator {
             [space] as CFArray
         )
     }
+}
+
+/// A plain NSHostingView claims the keyboard on every click, also on a button.
+final class NotchHostingView<Content: View>: NSHostingView<Content> {
+    override var needsPanelToBecomeKey: Bool { false }
 }
 
 class BoringNotchSkyLightWindow: NSPanel {
@@ -111,6 +117,25 @@ class BoringNotchSkyLightWindow: NSPanel {
     
     private var observers: Set<AnyCancellable> = []
     
-    override var canBecomeKey: Bool { true }
+    // The notch has the keyboard exactly as long as a text field in it has the focus. Without that
+    // condition AppKit would also pick this window when the settings window closes.
+    override var canBecomeKey: Bool { firstResponder is NSText }
     override var canBecomeMain: Bool { false }
+
+    @discardableResult
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let accepted = super.makeFirstResponder(responder)
+        if canBecomeKey {
+            if !isKeyWindow { makeKey() }
+        } else if isKeyWindow {
+            NSApp.deactivate()  // Gives the keyboard back to the app in front.
+        }
+        return accepted
+    }
+
+    /// Clicking somewhere else ends the typing.
+    override func resignKey() {
+        super.resignKey()
+        makeFirstResponder(nil)
+    }
 }

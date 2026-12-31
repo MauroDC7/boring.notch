@@ -28,7 +28,9 @@ class BoringViewModel: NSObject, ObservableObject {
     /// True while a text field in the notch has the keyboard.
     @Published var isTyping: Bool = false
     /// What the open notch shows. It reopens where you left it.
-    @Published var tab: NotchTab = .home
+    @Published var tab: NotchTab = .home {
+        didSet { isTyping = false }
+    }
 
     /// Keeps the notch open although the mouse has left it.
     var holdsOpen: Bool { isBatteryPopoverActive || isTyping }
