@@ -11,6 +11,8 @@ struct Notice: Identifiable {
     let id = UUID()
     /// Whose notice it is, so a newer one can replace or withdraw it.
     let source: String
+    /// Where the notch opens while this notice is showing.
+    let tab: NotchTab
     let title: String
     let text: String
     let symbol: String

@@ -83,7 +83,7 @@ final class MessageStore: ObservableObject {
 
     private func notify(title: String, text: String, picture: NSImage, action: (() -> Void)? = nil) {
         NoticeCenter.shared.show(Notice(
-            source: Self.source, title: title, text: text, symbol: "bubble.left.fill",
+            source: Self.source, tab: .messages, title: title, text: text, symbol: "bubble.left.fill",
             color: .slack, picture: picture, action: action))
         if Defaults[.slackSound] { NSSound(named: "Pop")?.play() }
     }

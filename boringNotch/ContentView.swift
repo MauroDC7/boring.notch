@@ -190,8 +190,16 @@ struct ContentView: View {
                             }
                     }
                     .onChange(of: vm.notchState) { _, newState in
+                        if newState == .open {
+                            // Moving the mouse to an alert also opens the notch: show what it was about.
+                            if let notice = notices.current {
+                                vm.tab = notice.tab
+                            } else if claude.alert != nil {
+                                vm.tab = .home
+                            }
+                            notices.dismiss()
+                        }
                         if vm.tab == .home { claude.markSeen() }  // Opened, or closed after looking at the list.
-                        if newState == .open { notices.dismiss() }
                         if newState == .closed && isHovering {
                             withAnimation {
                                 isHovering = false

@@ -120,6 +120,7 @@ final class FocusTimer: ObservableObject {
         NoticeCenter.shared.show(
             Notice(
                 source: Self.noticeSource,
+                tab: .focus,
                 title: finished == .focus ? "Focus klaar" : "Pauze voorbij",
                 text: finished == .focus
                     ? "Klik om je pauze van \(minutes) min te starten" : "Klik om weer te beginnen",
