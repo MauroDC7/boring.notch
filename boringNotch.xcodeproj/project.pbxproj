@@ -257,6 +257,7 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C1A0DE0000000000000000A1 /* Claude */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Claude; sourceTree = "<group>"; };
+		C1A0DE0000000000000000B1 /* Features */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Features; sourceTree = "<group>"; };
 		112FB72F2CCF12CC0015238C /* private */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = private; sourceTree = "<group>"; };
 		11F748502EC9AABA00F841DB /* BoringNotchXPCHelper */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (11F7485C2EC9AABA00F841DB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = BoringNotchXPCHelper; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -427,6 +428,7 @@
 			isa = PBXGroup;
 			children = (
 				C1A0DE0000000000000000A1 /* Claude */,
+				C1A0DE0000000000000000B1 /* Features */,
 				11F748672EC9AC9600F841DB /* XPCHelperClient */,
 				14288DE22C6E016F00B9F80C /* observers */,
 				14288DD92C6E015000B9F80C /* helpers */,
@@ -637,6 +639,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				C1A0DE0000000000000000A1 /* Claude */,
+				C1A0DE0000000000000000B1 /* Features */,
 				112FB72F2CCF12CC0015238C /* private */,
 			);
 			name = boringNotch;

@@ -24,6 +24,7 @@ struct ContentView: View {
     @ObservedObject var brightnessManager = BrightnessManager.shared
     @ObservedObject var volumeManager = VolumeManager.shared
     @ObservedObject var claude = ClaudeSessionStore.shared
+    @ObservedObject var notices = NoticeCenter.shared
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
 
@@ -80,6 +81,11 @@ struct ContentView: View {
             ClaudeJump.open(session)
             claude.markSeen()
         }
+    }
+
+    /// Same width as the row above an alert, so the notch stays centred on the hardware notch.
+    private var alertWidth: CGFloat {
+        vm.closedNotchSize.width + 2 * max(0, vm.effectiveClosedNotchHeight - 12) - 4
     }
 
     private var computedChinWidth: CGFloat {
@@ -175,21 +181,25 @@ struct ContentView: View {
                             }
                     }
                     .onChange(of: vm.notchState) { _, newState in
-                        claude.markSeen()  // Opened, or closed after looking at the list.
+                        if vm.tab == .home { claude.markSeen() }  // Opened, or closed after looking at the list.
+                        if newState == .open { notices.dismiss() }
                         if newState == .closed && isHovering {
                             withAnimation {
                                 isHovering = false
                             }
                         }
                     }
-                    .onChange(of: vm.isBatteryPopoverActive) {
-                        if !vm.isBatteryPopoverActive && !isHovering && vm.notchState == .open {
+                    .onChange(of: vm.tab) { _, tab in
+                        if tab == .home { claude.markSeen() }
+                    }
+                    .onChange(of: vm.holdsOpen) {
+                        if !vm.holdsOpen && !isHovering && vm.notchState == .open {
                             hoverTask?.cancel()
                             hoverTask = Task {
                                 try? await Task.sleep(for: .milliseconds(100))
                                 guard !Task.isCancelled else { return }
                                 await MainActor.run {
-                                    if !self.vm.isBatteryPopoverActive && !self.isHovering && self.vm.notchState == .open {
+                                    if !self.vm.holdsOpen && !self.isHovering && self.vm.notchState == .open {
                                         self.vm.close()
                                     }
                                 }
@@ -295,10 +305,16 @@ struct ContentView: View {
                       if let alert = claude.alert, claudeFigure != nil, !coordinator.sneakPeek.show,
                          !coordinator.expandingView.show || coordinator.expandingView.type == .music {
                           ClaudeAlertView(alert: alert, onSelect: claudeJump(to: alert.sessionID))
-                              // Same width as the row above, so the notch stays centred on the hardware notch.
-                              .frame(
-                                  width: vm.closedNotchSize.width + 2 * max(0, vm.effectiveClosedNotchHeight - 12) - 4,
-                                  alignment: .leading)
+                              .frame(width: alertWidth, alignment: .leading)
+                              .padding(.bottom, 10)
+                              .transition(.opacity)
+                      }
+
+                      if let notice = notices.current, vm.notchState == .closed, !vm.hideOnClosed,
+                         !coordinator.sneakPeek.show,
+                         !coordinator.expandingView.show || coordinator.expandingView.type == .music {
+                          NoticeView(notice: notice) { notices.select(notice) }
+                              .frame(width: alertWidth, alignment: .leading)
                               .padding(.bottom, 10)
                               .transition(.opacity)
                       }
@@ -347,8 +363,14 @@ struct ContentView: View {
               .zIndex(2)
             if vm.notchState == .open {
                 VStack {
-                    NotchHomeView(albumArtNamespace: albumArtNamespace)
+                    switch vm.tab {
+                    case .home: NotchHomeView(albumArtNamespace: albumArtNamespace)
+                    case .focus: FocusTabView()
+                    case .todo: TodoTabView()
+                    case .messages: MessagesTabView()
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .transition(
                     .scale(scale: 0.8, anchor: .top)
                     .combined(with: .opacity)
@@ -552,7 +574,7 @@ struct ContentView: View {
                         self.isHovering = false
                     }
                     
-                    if self.vm.notchState == .open && !self.vm.isBatteryPopoverActive {
+                    if self.vm.notchState == .open && !self.vm.holdsOpen {
                         self.vm.close()
                     }
                 }

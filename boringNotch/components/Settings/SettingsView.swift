@@ -31,6 +31,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Claude") {
                     Label("Claude", systemImage: "sparkles")
                 }
+                NavigationLink(value: "Features") {
+                    Label("Functies", systemImage: "square.grid.2x2")
+                }
                 NavigationLink(value: "HUD") {
                     Label("HUDs", systemImage: "dial.medium.fill")
                 }
@@ -68,6 +71,8 @@ struct SettingsView: View {
                     Media()
                 case "Claude":
                     ClaudeSettings()
+                case "Features":
+                    FeatureSettings()
                 case "HUD":
                     HUD()
                 case "Battery":

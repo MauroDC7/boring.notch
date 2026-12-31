@@ -25,6 +25,13 @@ class BoringViewModel: NSObject, ObservableObject {
 
     @Published var edgeAutoOpenActive: Bool = false
     @Published var isBatteryPopoverActive: Bool = false
+    /// True while a text field in the notch has the keyboard.
+    @Published var isTyping: Bool = false
+    /// What the open notch shows. It reopens where you left it.
+    @Published var tab: NotchTab = .home
+
+    /// Keeps the notch open although the mouse has left it.
+    var holdsOpen: Bool { isBatteryPopoverActive || isTyping }
 
     @Published var screenUUID: String?
 
@@ -189,6 +196,7 @@ class BoringViewModel: NSObject, ObservableObject {
         self.closedNotchSize = self.notchSize
         self.notchState = .closed
         self.isBatteryPopoverActive = false
+        self.isTyping = false
         self.coordinator.sneakPeek.show = false
         self.edgeAutoOpenActive = false
     }

@@ -117,7 +117,7 @@ private struct ClaudeSessionRow: View {
 }
 
 /// Makes a row clickable with a light hover, or leaves it as is without an action.
-private struct ClickableRow<Content: View>: View {
+struct ClickableRow<Content: View>: View {
     let onSelect: (() -> Void)?
     let help: String
     var inset: CGFloat = 4

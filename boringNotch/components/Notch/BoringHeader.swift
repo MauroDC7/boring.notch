@@ -14,8 +14,10 @@ struct BoringHeader: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     var body: some View {
         HStack(spacing: 0) {
-            Color.clear
-            .frame(maxWidth: .infinity, alignment: .leading)
+            NotchTabBar(tab: $vm.tab)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .opacity(vm.notchState == .closed ? 0 : 1)
+                .blur(radius: vm.notchState == .closed ? 20 : 0)
 
             if vm.notchState == .open {
                 Rectangle()
