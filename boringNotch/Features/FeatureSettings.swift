@@ -10,7 +10,6 @@ struct FeatureSettings: View {
         Form {
             FocusSettings()
             TodoSettings()
-            SlackSettings()
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Functies")

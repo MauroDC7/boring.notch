@@ -2,7 +2,7 @@
 //  Notice.swift
 //  boringNotch
 //
-//  The line that drops out of the closed notch for a message or a finished timer.
+//  The line that drops out of the closed notch when a timer is finished.
 //
 
 import SwiftUI
@@ -17,8 +17,6 @@ struct Notice: Identifiable {
     let text: String
     let symbol: String
     var color: Color = .white
-    /// Shown in a circle with the symbol as a badge, e.g. someone's profile picture.
-    var picture: NSImage?
     var action: (() -> Void)?
 }
 
@@ -75,28 +73,10 @@ struct NoticeView: View {
         }
     }
 
-    @ViewBuilder
     private var icon: some View {
-        if let picture = notice.picture {
-            Image(nsImage: picture)
-                .resizable()
-                .scaledToFill()
-                .frame(width: 26, height: 26)
-                .clipShape(Circle())
-                .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: notice.symbol)
-                        .font(.system(size: 7, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 13, height: 13)
-                        .background(Circle().fill(notice.color))
-                        .overlay(Circle().strokeBorder(.black, lineWidth: 1))
-                        .offset(x: 3, y: 2)
-                }
-        } else {
-            Image(systemName: notice.symbol)
-                .foregroundStyle(notice.color)
-                .frame(width: 26, height: 26)
-                .background(Circle().fill(notice.color.opacity(0.2)))
-        }
+        Image(systemName: notice.symbol)
+            .foregroundStyle(notice.color)
+            .frame(width: 26, height: 26)
+            .background(Circle().fill(notice.color.opacity(0.2)))
     }
 }

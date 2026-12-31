@@ -386,7 +386,6 @@ struct ContentView: View {
                     case .home: NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .focus: FocusTabView()
                     case .todo: TodoTabView()
-                    case .messages: MessagesTabView()
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

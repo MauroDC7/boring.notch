@@ -40,9 +40,9 @@ Stand: 31 december 2026. Kies op nummer wat je wilt. ✅ = gebouwd.
 | 19 | **Microfoonknop** | Je microfoon overal tegelijk dempen, met een duidelijk teken in de notch. | Middel |
 | 20 | **Opdrachten-knoppen** | Je eigen macOS Opdrachten starten met één klik. | Klein |
 | 21 | **Koptelefoonbatterij** | Batterij van je AirPods of koptelefoon bij het verbinden. Zie "Eerst uitzoeken". | Middel |
-| 25 ✅ | **Tabbladen** | Knoppen linksboven in de open notch: muziek en Claude, focustimer, taken en Slack. | Gebouwd |
+| 25 ✅ | **Tabbladen** | Knoppen linksboven in de open notch: muziek en Claude, focustimer en taken. | Gebouwd |
 | 26 ✅ | **Takenlijst** | Taken typen en afvinken in de notch. De notch blijft open zolang je typt. | Gebouwd |
-| 27 ✅ | **Slack-meldingen** | Privéberichten en vermeldingen vallen uit de notch, met foto en naam. Klik en je bent in het gesprek. Je maakt er eenmalig een eigen Slack-app voor; de stappen staan bij Instellingen > Functies. | Gebouwd |
+| 27 | ~~**Slack-meldingen**~~ (weer weggehaald: de Slack-app geeft zelf al meldingen) | Privéberichten en vermeldingen vallen uit de notch, met foto en naam. Klik en je bent in het gesprek. | Middel |
 
 ## Muziek en uiterlijk
 
@@ -61,7 +61,7 @@ Stand: 31 december 2026. Kies op nummer wat je wilt. ✅ = gebouwd.
 
 | Idee | Waarom niet |
 |---|---|
-| Alle macOS-meldingen in de notch | Meest gevraagd bij Boring Notch, maar Apple biedt er geen officiële weg voor. Het vraagt te ruime rechten en gaat snel stuk. Slack (27) loopt daarom via Slack zelf. |
+| Alle macOS-meldingen in de notch | Meest gevraagd bij Boring Notch, maar Apple biedt er geen officiële weg voor. Het vraagt te ruime rechten en gaat snel stuk. |
 | Weer en systeemstatistieken | Moeten steeds gegevens ophalen of meten. Dat botst met "super licht". |
 | Klembordgeschiedenis | Bewaart al snel ook gekopieerde wachtwoorden. |
 | Stemming uit je opdrachten lezen | Een andere app doet dit door je tekst naar een AI-dienst te sturen. Kost geld en privacy. |
@@ -75,7 +75,7 @@ De volgorde past zich aan je keuze aan.
 2. **Ronde 2, toestemming: 2.**
    Klaar als: de volledige opdracht altijd leesbaar is, een klik nooit bij de verkeerde vraag terechtkomt, en Claude gewoon zelf blijft vragen als de notch uit staat of je niet reageert.
    Daarna beslissen of 3 ook de moeite waard is.
-3. **Ronde 3, werken: 16, 25, 26 en 27 (gebouwd). De timer is nog niet getest met een Mac die echt slaapt.**
+3. **Ronde 3, werken: 16, 25 en 26 (gebouwd). 27 is weer weggehaald. De timer is nog niet getest met een Mac die echt slaapt.**
    Klaar als: de timer klopt na slaapstand en stilstaat zonder verbruik als hij uit is.
 
 ### Vaste regels bij elke ronde
